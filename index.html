@@ -24,7 +24,7 @@ button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:tra
 @keyframes glimmer{to{opacity:.73}}@keyframes twinkle{0%,100%{opacity:.2;scale:.7}50%{opacity:1;scale:1.1}}
 #footer{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;padding:0 8px;max-width:100%;min-height:44px}.footer-note{font-size:clamp(17px,3vw,21px);color:#f2dfc3;max-width:580px}#hint{background:#35121dc9;border:1px solid #cda35e;border-radius:999px;padding:4px 14px;font-size:18px;box-shadow:0 3px 10px #0004;white-space:nowrap}#hint:hover{background:#6b2930}#hint[hidden]{display:none}
 #front{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 55%,#573022df,#170810f5 75%);backdrop-filter:blur(9px);display:grid;place-items:center;padding:55px 12px 18px}#front[hidden]{display:none}
-#close{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid #e0bc7c;background:#38151d;color:#ffe6b4;font:22px Georgia,serif;box-shadow:0 5px 15px #0006}
+#close{position:absolute;top:max(12px,env(safe-area-inset fchi-top));right:max(12px,env(safe-area-inset-right));z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid #e0bc7c;background:#38151d;color:#ffe6b4;font:22px Georgia,serif;box-shadow:0 5px 15px #0006}
 #stage{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:auto}#stage.enter{animation:come .5s cubic-bezier(.2,.8,.2,1)}@keyframes come{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}to{opacity:1;transform:none}}
 iframe{width:100%;height:100%;border:0;min-height:0}.big{display:block;width:min(86vw,60vh,540px);max-height:73%;flex-shrink:1;overflow:visible;filter:drop-shadow(0 15px 20px #0007)}.globe-big{width:min(90vw,65vh,620px);cursor:pointer;touch-action:manipulation}.shake{animation:shake .24s 6 alternate;transform-origin:50% 80%}@keyframes shake{from{transform:rotate(-7deg) translateX(-7px)}to{transform:rotate(7deg) translateX(7px)}}
 .flake{animation:settle linear both;pointer-events:none}@keyframes settle{0%{transform:translate(0,-6px);opacity:0}12%{opacity:1}45%{transform:translate(var(--s),var(--half));opacity:.9}100%{transform:translate(var(--end),var(--d));opacity:0}}
@@ -493,7 +493,7 @@ function show(id,from){
  if(id==='book'){
   const iframe=el('iframe','');iframe.title='Our Christmas scrapbook';iframe.srcdoc=$('bookSrc').innerHTML;stage.append(iframe);
  }else if(id==='globe'){
-  stage.innerHTML=big(id);const svg=stage.firstElementChild;stage.append(el('p','note','A little piece of Chicago ♥'),el('p','subnote','A snowy night in the Windy City'));
+  stage.innerHTML=big(id);const svg=stage.firstElementChild;stage.append(el('p','note',"World's Best Skyline"),el('p','subnote',' '));
   const b=el('button','action','Shake the snow globe ✦');b.type='button';b.onclick=()=>shake(svg);stage.append(b);svg.onclick=()=>shake(svg);svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();shake(svg);}};shake(svg);
  }else if(id==='envelope'){
   stage.innerHTML='<div class="env" role="button" tabindex="0" aria-label="Open the letter"><div class="flap"></div><div class="seal">♥</div></div><p class="note">Lilah</p>';
