@@ -67,6 +67,31 @@ body{background:linear-gradient(#152a63,#3f6fa8 38%,#f3c7a6 60%,#8d86bd) #152a63
 @keyframes shade{50%{filter:brightness(.65)}}
 #tilt{transition:transform .25s ease-out}
 .spark.pop{animation:twinkle .9s ease-out both;font-size:1.4em}
+:root{--w:min(46vw,390px,62vh)}
+#book{height:calc(var(--w)*1.25);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.leaf{transition:none}
+#tilt{filter:none}
+#tilt::before{content:"";position:absolute;left:8%;right:8%;bottom:-40px;height:44px;z-index:-1;background:radial-gradient(closest-side,#0007,transparent)}
+.curl{position:absolute;left:50%;top:0;width:50%;height:100%;z-index:20;transform-style:preserve-3d;pointer-events:none}
+.strip{position:absolute;top:0;height:100%;transform-origin:left;transform-style:preserve-3d}
+.slice{position:absolute;top:0;bottom:0;left:0;right:-1px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rear{transform:rotateY(180deg)}
+.slice .face{transform:none;right:auto;box-shadow:none;border-radius:0;backface-visibility:visible;-webkit-backface-visibility:visible}
+.scrap{gap:4%;font-size:calc(var(--w)*.072)}
+.pola{flex:1;min-height:0;display:flex;flex-direction:column}
+.pola img,.pola .missing{flex:1;height:0;min-height:0;width:100%;aspect-ratio:auto;object-fit:cover}
+.duo .pola{width:66%;align-self:flex-start}
+.duo .pola+.pola{align-self:flex-end;rotate:-4deg}
+.row{flex:1;min-height:0;width:100%;display:flex;gap:6%;align-items:center}
+.row .pola{height:72%}
+.full .pola{width:100%;rotate:0deg;padding:4px}
+.full .pola::before{display:none}
+.list .line{width:100%;text-align:left;line-height:1.9em;background:repeating-linear-gradient(transparent 0 1.84em,#8a5a2b55 1.84em 1.9em)}
+.letter .line{font-size:1.15em}
+.cover .scrap{font:inherit;justify-content:center}
+.cover .pola{flex:0 0 62%;width:62%;rotate:0deg;border-radius:50%;padding:5px;background:#d9ad4e;color:#4a2320}
+.cover .pola img,.cover .pola .missing{border-radius:50%}
+.cover .pola::before,.back.cover::after{display:none}
 </style>
 </head>
 <body>
@@ -75,36 +100,42 @@ body{background:linear-gradient(#152a63,#3f6fa8 38%,#f3c7a6 60%,#8d86bd) #152a63
 <nav><button id="prev">Back</button><button id="next">Turn page</button></nav>
 
 <script>
-// ✏️ YOUR STORY, one line per page: [words, photo file, caption, sticker]
-// The words read on from page to page. Keep each part short.
-const STORY = [
-  ["Once upon a Christmas, I realized my favorite place in the world…", "", "", "🎄"],
-  ["…was anywhere you were. It started out so simply…", "photo1.jpg", "where it began", "✨"],
-  ["…and somehow turned into days I never wanted to end,", "photo2.jpg", "my favorite day", "🍪"],
-  ["full of your laugh and all the little things that make you, you.", "photo3.jpg", "you being you", "🎁"],
-  ["Now every Christmas I picture has you right in it…", "photo4.jpg", "us", "⭐"],
-  ["…so here's to our next chapter.\nAll my love,\n[your name]", "", "", "💌"],
-];
+// ✏️ YOUR PAGES. layouts: words, polaroid, duo (stacked), pair (side by side), full, list, letter
+// A photo is "file.jpg" or ["file.jpg", "caption"]
 const TITLE = "Merry Christmas,\nmy love";
+const PAGES = [
+  {layout:"words", words:"Once upon a Christmas,\nI realized my favorite place\nwas anywhere you were.", sticker:"🎄"},
+  {layout:"polaroid", words:"It started out so simply…", photos:[["photo1.jpg","where it began"]], sticker:"✨"},
+  {layout:"duo", words:"…and turned into days I never wanted to end,", photos:["photo2.jpg","photo3.jpg"]},
+  {layout:"full", words:"like this one.", photos:["photo4.jpg"]},
+  {layout:"list", words:"Things I love:\n♥ your laugh\n♥ your kindness\n♥ how you're you", sticker:"🎁"},
+  {layout:"polaroid", words:"Every ordinary day is better with you.", photos:["photo5.jpg"], sticker:"🍪"},
+  {layout:"pair", words:"And I want so many more of them.", photos:["photo6.jpg","photo7.jpg"]},
+  {layout:"letter", words:"So here's to our next chapter.\n\nAll my love,\n[your name]", sticker:"💌"},
+];
+const BACK = {layout:"oval", words:"The end ♥", photos:["back.jpg"]};
 
 const make = (tag, cls, words = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = words; return e; };
-const page = ([words, file, caption, sticker], i) => {
-  const d = make("div", "scrap");
-  d.append(make("div", i ? "line" : "line story", words));
-  if (file) {
-    const fig = make("figure", "pola"), img = new Image();
-    img.alt = caption;
+const page = ({layout, words, photos = [], sticker}) => {
+  const d = make("div", "scrap " + layout);
+  d.append(make("div", "line", words));
+  const holder = layout === "pair" ? d.appendChild(make("div", "row")) : d;
+  for (const item of photos) {
+    const [file, caption] = [].concat(item), fig = make("figure", "pola"), img = new Image();
+    img.draggable = false;
     img.onerror = () => img.replaceWith(make("div", "missing", "Add " + file));
     img.src = file;
-    fig.append(img, make("figcaption", "", caption));
-    d.append(fig);
-  } else d.append(make("div", "tag", i ? "to be continued ♥" : "December 25"));
-  d.append(make("span", "sticker", sticker));
+    fig.append(img);
+    if (caption) fig.append(make("figcaption", "", caption));
+    holder.append(fig);
+  }
+  if (sticker) d.append(make("span", "sticker", sticker));
   return d;
 };
-const faces = [make("div", "", TITLE), ...STORY.map(page)];
+const faces = [make("div", "", TITLE), ...PAGES.map(page)];
+faces[1].firstChild.classList.add("story");
 if (faces.length % 2 === 0) faces.push(make("div", "", "❄"));
-faces.push(make("div", "", "The end ♥"));
+faces.push(page(BACK));
 
 const book = document.getElementById("book"), leaves = [];
 const n = faces.length / 2;
@@ -123,36 +154,83 @@ for (let i = 0; i < n; i++) {
   leaves.push(leaf);
 }
 
-let at = 0;
+let at = 0, curl = null, drag = null;
+const N = 10; // strips that bend to make the curl
 const prev = document.getElementById("prev"), next = document.getElementById("next");
 function show() {
   book.style.translate = at === 0 ? "-25%" : at === n ? "25%" : "0";
   prev.disabled = at === 0;
   next.disabled = at === n;
 }
-function turn(d) {
-  if (at + d < 0 || at + d > n) return;
-  const i = d > 0 ? at : at - 1, leaf = leaves[i];
-  at += d;
-  flurry();
-  rustle();
-  burst();
-  leaf.classList.add("moving");
-  leaf.style.zIndex = n + 1;
-  leaf.classList.toggle("turned", d > 0);
-  clearTimeout(leaf.timer);
-  leaf.timer = setTimeout(() => { leaf.style.zIndex = d > 0 ? i + 1 : n - i; leaf.classList.remove("moving"); }, 900);
-  show();
+function lift(d) {
+  if (curl || at + d < 0 || at + d > n) return false;
+  const i = d > 0 ? at : at - 1, leaf = leaves[i], width = leaf.offsetWidth, w = width / N;
+  const root = make("div", "curl"), strips = [];
+  let parent = root;
+  for (let k = 0; k < N; k++) {
+    const strip = make("div", "strip");
+    strip.style.cssText = `width:${w}px;left:${k ? w : 0}px`;
+    [...leaf.children].forEach((face, side) => {
+      const slice = make("div", side ? "slice rear" : "slice"), copy = face.cloneNode(true);
+      copy.style.cssText = `width:${width}px;left:${-(side ? N - 1 - k : k) * w}px`;
+      slice.append(copy);
+      strip.append(slice);
+    });
+    parent.append(strip);
+    parent = strip;
+    strips.push(strip);
+  }
+  book.append(root);
+  leaf.style.visibility = "hidden";
+  curl = {d, i, leaf, root, strips};
+  bend(d > 0 ? 0 : 1);
+  return true;
 }
+function bend(p) {
+  curl.p = p;
+  const arc = Math.sin(Math.PI * p) * 70;
+  curl.strips.forEach((s, k) => s.style.transform = `rotateY(${k ? arc / (N - 1) : -(180 * p + arc / 2)}deg)`);
+}
+function release(go) {
+  const c = curl, end = (c.d > 0) === go ? 1 : 0, from = c.p, start = performance.now(), ms = 150 + 700 * Math.abs(end - from);
+  if (go) { at += c.d; show(); flurry(); rustle(); burst(); }
+  requestAnimationFrame(function step(now) {
+    const t = Math.max(0, Math.min((now - start) / ms, 1));
+    bend(from + (end - from) * (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2));
+    if (t < 1) return requestAnimationFrame(step);
+    c.leaf.classList.toggle("turned", end === 1);
+    c.leaf.style.zIndex = end ? c.i + 1 : n - c.i;
+    c.leaf.style.visibility = "";
+    c.root.remove();
+    curl = null;
+  });
+}
+const turn = d => { if (lift(d)) release(true); };
 next.onclick = () => turn(1);
 prev.onclick = () => turn(-1);
 
-let startX = 0;
-book.onpointerdown = e => startX = e.clientX;
-book.onpointerup = e => {
-  const dx = e.clientX - startX;
-  if (Math.abs(dx) > 30) turn(dx < 0 ? 1 : -1);
-  else turn(at === 0 || e.clientX > innerWidth / 2 ? 1 : -1);
+// the page only follows while pressed and dragged
+book.onpointerdown = e => {
+  if (curl) return;
+  const r = book.getBoundingClientRect(), spine = r.left + r.width / 2;
+  const d = at === 0 ? 1 : at === n ? -1 : e.clientX > spine ? 1 : -1;
+  drag = {d, spine, x: e.clientX, grab: Math.max(Math.abs(e.clientX - spine), r.width * .18), moved: false};
+  book.setPointerCapture(e.pointerId);
+};
+book.onpointermove = e => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.abs(e.clientX - drag.x) < 6 || !lift(drag.d)) return;
+    drag.moved = true;
+  }
+  bend(Math.acos(Math.max(-1, Math.min(1, (e.clientX - drag.spine) / drag.grab))) / Math.PI);
+};
+book.onpointerup = book.onpointercancel = e => {
+  if (!drag) return;
+  const {d, moved} = drag;
+  drag = null;
+  if (moved) release(d > 0 ? curl.p > .4 : curl.p < .6);
+  else if (e.type === "pointerup") turn(d);
 };
 show();
 
@@ -226,11 +304,6 @@ document.querySelector(".cover").insertAdjacentHTML("afterbegin", '<svg class="h
   document.getElementById("float").append(star);
 });
 
-// the book leans toward the mouse or finger
-addEventListener("pointermove", e => {
-  const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-  document.getElementById("tilt").style.transform = `perspective(1300px) rotateX(${22 - y * 14}deg) rotateY(${x * 16}deg)`;
-});
 // soft paper rustle
 let audio;
 function rustle() {
