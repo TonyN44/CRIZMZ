@@ -151,6 +151,9 @@ html,body{height:100%;background:transparent!important}
 .free .line{position:absolute;top:0;left:0;width:100%}
 .memo{position:absolute;z-index:2;max-height:22%;overflow:hidden;padding:5px 4px;background:#fffdf6;border:1px dashed #b3202f;box-shadow:0 3px 7px #0004;font-size:calc(var(--w)*.065);line-height:1.15;white-space:pre-line;text-align:center}
 .sticker{top:-4%;right:-5%;bottom:auto}
+.pola.whole::before{display:none}
+.pola.whole img{object-fit:contain}
+.chicago .sticker{left:-5%;right:auto}
 .booth .row{gap:4%}
 .booth .row .pola{width:auto;height:92%;padding:2%}
 </style>
@@ -165,7 +168,7 @@ html,body{height:100%;background:transparent!important}
 const TITLE = "Merry Christmas,\nmy love";
 const PAGES = [
   {layout:"trio", words:"Holidays", note:"a few words ♥", photos:["holidays1.jpg","holidays2.jpg","holidays3.jpg"], sticker:"🎄"},
-  {layout:"booth", words:"FaceTimes", note:"a few words ♥", photos:["facetime1.jpg","facetime2.jpg","facetime3.jpg"], sticker:"📱"},
+  {layout:"booth", words:"FaceTimes", note:"a few words ♥", photos:["facetime1.jpg","facetime2.jpg","facetime3.jpg","facetime4.jpg"], sticker:"📱"},
   {layout:"trio", words:"Our Chicago trip", note:"a few words ♥", photos:["chicago1.jpg","chicago2.jpg","chicago3.jpg"], sticker:"🌆"},
   {layout:"duo", words:"Our D.C. trip", note:"a few words ♥", photos:["dc1.jpg","dc2.jpg"], sticker:"🌸"},
   {layout:"trio", words:"Together at school", note:"a few words ♥", photos:["school1.jpg","school2.jpg","school3.jpg"], sticker:"📚"},
@@ -176,17 +179,17 @@ const BACK = {layout:"oval", words:"Merry Christmas ♥", photos:["christmas.jpg
 const make = (tag, cls, words = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = words; return e; };
 // positions in % of the page. photos: [left, top, width, height, tilt]; note: [left, top, width, tilt]
 const PLACES = [
-  {photos:[[0,13,68,30,-4],[34,42,66,28,4],[2,68,56,28,-2]], note:[61,74,39,5]},
-  {photos:[[1,12,46,39,-4],[53,29,46,39,4],[3,57,46,39,3]], note:[54,74,45,-5]},
-  {photos:[[30,12,70,30,3],[0,40,62,28,-4],[34,69,66,28,2]], note:[65,45,35,6]},
-  {photos:[[3,13,76,34,-3],[21,62,76,34,3]], note:[45,48,53,-4]},
-  {photos:[[32,13,68,30,4],[0,42,66,28,-4],[42,68,56,28,2]], note:[0,75,39,-6]},
-  {photos:[[0,14,66,40,-4],[38,56,62,40,4]], note:[0,70,35,-5]},
+  {photos:[[0,2,68,32,-4],[32,35,68,32,4],[2,69,58,30,-2]], note:[62,74,38,5]},
+  {photos:[[1,1,46,39,-4],[53,5,46,39,4],[2,43,46,39,3],[52,47,46,39,-3]], note:[22,89,56,-3]},
+  {photos:[[0,3,48,37,-3],"whole",[0,45,48,36,3]], note:[0,85,46,-4]},
+  {photos:[[3,3,76,39,-3],[21,57,76,40,3]], note:[22,45,56,-4]},
+  {photos:[[32,2,68,32,4],[0,35,68,32,-4],[40,69,58,30,2]], note:[1,74,37,-6]},
+  {photos:[[0,2,72,40,-4],[28,57,72,41,4]], note:[18,45,62,-3]},
 ];
 const page = ({layout, words, note, photos = [], sticker}, i) => {
-  const d = make("div", "scrap " + layout), spot = layout === "oval" ? null : PLACES[i % PLACES.length];
+  const d = make("div", "scrap " + layout + (photos.includes("chicago2.jpg") ? " chicago" : "")), spot = layout === "oval" ? null : PLACES[i % PLACES.length];
   if (spot) d.classList.add("free");
-  d.append(make("div", "line", words));
+  if (!spot) d.append(make("div", "line", words));
   photos.forEach((item, j) => {
     const [file, caption] = [].concat(item), fig = make("figure", "pola"), img = new Image();
     img.draggable = false;
@@ -195,8 +198,15 @@ const page = ({layout, words, note, photos = [], sticker}, i) => {
     fig.append(img);
     if (caption) fig.append(make("figcaption", "", caption));
     if (spot) {
-      const [l, t, w, ht, r] = spot.photos[j % spot.photos.length];
-      fig.style.cssText = `position:absolute;left:${l}%;top:${t}%;width:${w}%;height:${ht}%;rotate:${r}deg`;
+      const at = spot.photos[j % spot.photos.length];
+      if (at === "whole") { // keeps the photo's own shape, nothing cropped
+        fig.classList.add("whole");
+        fig.style.cssText = "position:absolute;right:1%;top:2%;height:96%;width:auto;aspect-ratio:.26;padding:3px;rotate:2deg";
+        img.onload = () => fig.style.aspectRatio = img.naturalWidth / img.naturalHeight;
+      } else {
+        const [l, t, w, ht, r] = at;
+        fig.style.cssText = `position:absolute;left:${l}%;top:${t}%;width:${w}%;height:${ht}%;rotate:${r}deg`;
+      }
     }
     d.append(fig);
   });
@@ -209,7 +219,6 @@ const page = ({layout, words, note, photos = [], sticker}, i) => {
   return d;
 };
 const faces = [make("div", "", TITLE), ...PAGES.map(page)];
-faces[1].firstChild.classList.add("story");
 if (faces.length % 2 === 0) faces.push(make("div", "", "❄"));
 faces.push(page(BACK));
 
@@ -370,7 +379,7 @@ document.fonts.ready.then(() => document.querySelectorAll(".memo").forEach(box =
 // ✏️ YOUR WORDS
 const LETTER = "My love,\n\nWrite your letter here.\n\nLove,\n[your name]";
 const NOTES = {comfy: "Something cozy, just for you."};
-const DOG_COUNT = 8; // dog1.jpg, dog2.jpg, and so on
+const DOG_COUNT = 9; // dog1.jpg, dog2.jpg, and so on
 
 const ART = {
 globe: `<circle cx="50" cy="42" r="40" fill="url(#night)"/><g clip-path="url(#glass)"><path d="M8 75V54H20V75H28V38H32V24H36V10H37V24H40V10H41V24H45V75H50V48H57V75H60L63 30H73L77 75H81V56H92V75Z" fill="#111830"/><path d="M65 30V18M71 30V18" stroke="#111830"/><path d="M63 30L76 48L60 70M73 30L61 48L77 70" stroke="#6c7bb0" stroke-width=".8" fill="none"/><path d="M30 45h2M38 40h2M34 55h2M41 62h2M13 60h2M52 55h2M85 63h2" stroke="#ffd27a" stroke-width="2"/><ellipse cx="50" cy="82" rx="48" ry="12" fill="#fff"/></g><circle cx="50" cy="42" r="40" fill="none" stroke="#dff1ff" stroke-width="1.5"/><path d="M18 34Q24 14 44 8" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><path d="M22 74H78L86 98H14Z" fill="#5a2a1a"/><path d="M19 83H81" stroke="#e8b84b" stroke-width="2"/><text x="50" y="94" text-anchor="middle" font-size="8" fill="#f7d98a">CHICAGO</text>`,
@@ -448,7 +457,7 @@ function show(id, from) {
     for (let i = 1; i <= DOG_COUNT; i++) {
       const fig = el("figure", ""), img = new Image();
       fig.style.animationDelay = i*.12 + "s";
-      img.onerror = () => img.replaceWith(`Add dog${i}.jpg`);
+      img.onerror = () => fig.remove(); // fewer than 9 is fine
       img.src = `dog${i}.jpg`;
       fig.append(img);
       box.append(fig);
