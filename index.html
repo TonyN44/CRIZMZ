@@ -502,7 +502,7 @@ function show(id,from){
   env.onclick=reveal;env.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal();}};timers.push(setTimeout(reveal,900));
  }else if(id==='dog'){
   const box=el('div','dogs');const empty=el('p','note','Add dog1.jpg, dog2.jpg, and your other dog photos to this folder.');empty.hidden=true;
-  stage.append(el('p','note','Some very good dogs ♥'),box,empty);let pending=DOG_COUNT;
+  stage.append(el('p','note','Archibald'),box,empty);let pending=DOG_COUNT;
   for(let i=1;i<=DOG_COUNT;i++){const fig=el('figure',''),img=new Image();fig.style.animationDelay=i*.08+'s';img.alt=`Dog photo ${i}`;img.onload=()=>{pending--;if(!pending&&!box.children.length)empty.hidden=false;};img.onerror=()=>{fig.remove();pending--;if(!pending&&!box.children.length)empty.hidden=false;};fig.append(img,el('figcaption','','♥'));box.append(fig);img.src=`dog${i}.jpg`;}
  }else if(id==='bracelet'){
   const img=new Image();img.className='secret';img.alt='Your Christmas surprise';img.onerror=()=>{const fallback=el('div','');fallback.innerHTML=big('bracelet');img.replaceWith(fallback,el('p','subnote','Add secret1.jpg to reveal your photo'));};stage.append(img,el('p','note','Merry Christmas! ♥'));img.src='secret1.jpg';
