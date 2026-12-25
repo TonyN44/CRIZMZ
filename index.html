@@ -10,7 +10,8 @@
 body{height:100vh;height:100dvh;overflow:hidden;background:#7c2d29;font:600 1.35rem/1.3 Caveat,cursive;color:#4a2320}
 #room{width:100%;height:100%;display:block;overflow:visible}
 #hud{position:fixed;top:10px;left:50%;translate:-50%;white-space:nowrap;background:#fbefdc;border:2px solid #d9ad4e;border-radius:30px;padding:2px 18px;z-index:1}
-.item{cursor:pointer}
+.item{cursor:pointer;outline:none}
+.item:focus-visible .halo{animation:none;opacity:1}
 .bob{animation:bob 2.4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
 .halo,.blink{animation:pulse 1.5s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
 .flicker{transform-box:fill-box;transform-origin:bottom;animation:flicker .6s ease-in-out infinite alternate}@keyframes flicker{to{transform:scaleY(.82)}}
@@ -386,7 +387,7 @@ globe: `<circle cx="50" cy="42" r="40" fill="url(#night)"/><g clip-path="url(#gl
 book: `<path d="M8 38L68 22L94 64L34 82Z" fill="#b3202f"/><path d="M34 82L94 64V74L34 93Z" fill="#f3e3bd"/><path d="M34 93L94 74V80L34 99Z" fill="#5e0d18"/><path d="M8 38L34 82V99L8 52Z" fill="#6d0a17"/><path d="M21 42L65 30L83 61L39 74Z" fill="none" stroke="#e8b84b" stroke-width="2"/><text x="52" y="60" text-anchor="middle" font-size="20" fill="#f7d98a">♥</text>`,
 envelope: `<rect x="5" y="28" width="90" height="62" rx="4" fill="#f6e7c8"/><path d="M5 90L50 55L95 90" fill="#e6cf9f"/><path d="M5 30L50 66L95 30" fill="#d8b982"/><circle cx="50" cy="62" r="11" fill="#b3202f"/><text x="50" y="67" text-anchor="middle" font-size="13" fill="#f7d98a">♥</text>`,
 dog: `<rect x="8" y="8" width="84" height="92" rx="4" fill="#d9ad4e"/><rect x="15" y="15" width="70" height="78" fill="#fbefdc"/><text x="50" y="68" text-anchor="middle" font-size="40">🐶</text><image href="dog1.jpg" x="15" y="15" width="70" height="78" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/>`,
-comfy: `<path d="M30 30Q50-4 70 30L98 70L84 80L76 64L84 98H16L24 64L16 80L2 70Z" fill="url(#plaid)"/><path d="M35 30Q50 8 65 30Q60 46 50 46Q40 46 35 30Z" fill="#f4ead8"/><path d="M32 68H68L74 86H26Z" fill="url(#plaid)" stroke="#f4ead8" stroke-width="1.5"/><path d="M17 96H83" stroke="#f4ead8" stroke-width="6"/>`,
+comfy: `<path d="M30 30Q50-4 70 30L98 70L84 80L76 64L84 98H16L24 64L16 80L2 70Z" fill="url(#plaid)"/><path d="M35 30Q50 8 65 30Q60 46 50 46Q40 46 35 30Z" fill="#f4ead8"/><circle cx="44" cy="29" r="1.8" fill="#4a2320"/><circle cx="56" cy="29" r="1.8" fill="#4a2320"/><path d="M44 36Q50 42 56 36" fill="none" stroke="#4a2320" stroke-width="1.6" stroke-linecap="round"/><circle cx="41" cy="35" r="2.4" fill="#e8928a"/><circle cx="59" cy="35" r="2.4" fill="#e8928a"/><image href="comfyface.jpg" x="35" y="19" width="30" height="27" preserveAspectRatio="xMidYMid slice" clip-path="url(#hood)" onerror="this.remove()"/><path d="M35 30Q50 8 65 30Q60 46 50 46Q40 46 35 30Z" fill="none" stroke="#f4ead8" stroke-width="2"/><path d="M32 68H68L74 86H26Z" fill="url(#plaid)" stroke="#f4ead8" stroke-width="1.5"/><path d="M17 96H83" stroke="#f4ead8" stroke-width="6"/>`,
 bracelet: `<ellipse cx="50" cy="74" rx="46" ry="20" fill="#3f1230"/><ellipse cx="50" cy="66" rx="35" ry="16" fill="none" stroke="#e8c25a" stroke-width="5"/><g fill="none" stroke="#ffe9a8" stroke-width="4"><circle cx="44" cy="82" r="9"/><circle cx="56" cy="82" r="9"/></g>`
 };
 
@@ -395,7 +396,7 @@ const rect = (x,y,w,h,f,e="") => `<rect x="${x}" y="${y}" width="${w}" height="$
 const dot = (x,y,r,f,e="") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
 const path = (d,f,e="") => `<path d="${d}" fill="${f}" ${e}/>`;
 const colors = ["#ff5a5f","#ffd27a","#6fd08c","#6cb8ff"];
-let room = `<defs><pattern id="plaid" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#b3202f"/><path d="M0 0h7v7H0zM7 7h7v7H7z" fill="#5e0d18"/></pattern><radialGradient id="halo"><stop stop-color="#ffefb0"/><stop offset="1" stop-color="#ffc25a" stop-opacity="0"/></radialGradient><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17285a"/><stop offset="1" stop-color="#6f8fc4"/></linearGradient><clipPath id="glass"><circle cx="50" cy="42" r="40"/></clipPath><pattern id="wall" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#7c2d29"/><rect width="9" height="28" fill="#87342e"/></pattern></defs>`;
+let room = `<defs><clipPath id="hood"><path d="M35 30Q50 8 65 30Q60 46 50 46Q40 46 35 30Z"/></clipPath><pattern id="plaid" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#b3202f"/><path d="M0 0h7v7H0zM7 7h7v7H7z" fill="#5e0d18"/></pattern><radialGradient id="halo"><stop stop-color="#ffefb0"/><stop offset="1" stop-color="#ffc25a" stop-opacity="0"/></radialGradient><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17285a"/><stop offset="1" stop-color="#6f8fc4"/></linearGradient><clipPath id="glass"><circle cx="50" cy="42" r="40"/></clipPath><pattern id="wall" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#7c2d29"/><rect width="9" height="28" fill="#87342e"/></pattern></defs>`;
 room += rect(-1500,-900,3400,1300,"url(#wall)") + rect(-1500,400,3400,1200,"#6e4126");
 for (let y = 424; y < 900; y += 26) room += path(`M-1500 ${y}H1900`,"none",'stroke="#59331c"');
 room += dot(200,330,220,"url(#halo)",'opacity=".4"');
