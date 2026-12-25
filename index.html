@@ -3,6 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Christmas hunt</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{height:100vh;height:100dvh;overflow:hidden;background:#7c2d29;font:600 1.35rem/1.3 Caveat,cursive;color:#4a2320}
+#room{width:100%;height:100%;display:block;overflow:visible}
+#hud{position:fixed;top:10px;left:50%;translate:-50%;white-space:nowrap;background:#fbefdc;border:2px solid #d9ad4e;border-radius:30px;padding:2px 18px;z-index:1}
+.item{cursor:pointer}
+.bob{animation:bob 2.4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
+.halo,.blink{animation:pulse 1.5s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
+.flicker{transform-box:fill-box;transform-origin:bottom;animation:flicker .6s ease-in-out infinite alternate}@keyframes flicker{to{transform:scaleY(.82)}}
+#front{position:fixed;inset:0;z-index:2;background:#1a0a08e0}
+#front[hidden]{display:none}
+#close{position:fixed;top:10px;right:10px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:#fbefdc;font-size:1.2rem;cursor:pointer}
+#stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:come .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes come{from{transform:translate(var(--x),var(--y)) scale(.12)}}
+iframe{width:100%;height:100%;border:0}
+.big{width:min(80vw,60vh);overflow:visible}
+.shake{animation:shake .22s 6 alternate}@keyframes shake{from{transform:rotate(-9deg) translateX(-12px)}to{transform:rotate(9deg) translateX(12px)}}
+.flake{animation:settle linear both}@keyframes settle{to{transform:translate(var(--s),var(--d))}}
+.note{color:#fbefdc;font-size:1.7rem;text-align:center;padding:0 24px}
+.env{position:relative;width:min(85vw,380px);aspect-ratio:3/2;background:#f6e7c8;perspective:900px}
+.env::before{content:"";position:absolute;inset:0;background:#ead6ad;clip-path:polygon(0 100%,50% 45%,100% 100%)}
+.flap{position:absolute;inset:0 0 40% 0;background:#dfc491;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform 1s}
+.seal{position:absolute;left:50%;top:60%;translate:-50% -50%;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#b3202f;color:#f7d98a;transition:opacity .4s}
+.open .flap{transform:rotateX(180deg)}.open .seal{opacity:0}
+.paper{width:min(90vw,480px);max-height:80vh;overflow:auto;padding:34px 28px;background:#fbf3df;white-space:pre-line;font-size:1.6rem;animation:rise .8s}
+@keyframes rise{from{transform:translateY(100px) scale(.6);opacity:0}}
+.dogs{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:min(96vw,760px);max-height:82vh;overflow:auto;padding:14px}
+.dogs figure{width:calc(50% - 14px);max-width:220px;padding:7px 7px 22px;background:#fffdf6;rotate:-3deg;animation:rise .7s both}
+.dogs figure:nth-child(even){rotate:3deg}
+.dogs img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.secret{max-width:85vw;max-height:70vh;border:8px solid #fffdf6;box-shadow:0 12px 30px #0008}
+</style>
+</head>
+<body>
+<header id="hud"></header>
+<svg id="room" viewBox="0 0 400 520"></svg>
+<div id="front" hidden><button id="close" aria-label="Close">✕</button><div id="stage"></div></div>
+<!-- ✏️ THE BOOK: edit TITLE, PAGES and BACK below -->
+<template id="bookSrc">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A card for you</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=IM+Fell+English&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -92,10 +138,24 @@ body{background:linear-gradient(#152a63,#3f6fa8 38%,#f3c7a6 60%,#8d86bd) #152a63
 .cover .pola{flex:0 0 62%;width:62%;rotate:0deg;border-radius:50%;padding:5px;background:#d9ad4e;color:#4a2320}
 .cover .pola img,.cover .pola .missing{border-radius:50%}
 .cover .pola::before,.back.cover::after{display:none}
+.trio .pola{width:70%}
+.trio .row .pola{width:auto;height:100%}
+.booth .pola{width:56%;padding:3% 3% 0}
+.booth .pola+.pola{rotate:2deg}
+html,body{height:100%;background:transparent!important}
+:root{--w:min(46vw,390px,56vh)}
+#book{height:calc(var(--w)*1.42)}
+@media(orientation:portrait){:root{--w:min(47vw,390px)}#book{height:calc(var(--w)*1.8)}}
+#float{margin-bottom:0}
+.scrap.free{display:block;position:relative}
+.free .line{position:absolute;top:0;left:0;width:100%}
+.memo{position:absolute;z-index:2;max-height:22%;overflow:hidden;padding:5px 4px;background:#fffdf6;border:1px dashed #b3202f;box-shadow:0 3px 7px #0004;font-size:calc(var(--w)*.065);line-height:1.15;white-space:pre-line;text-align:center}
+.sticker{top:-4%;right:-5%;bottom:auto}
+.booth .row{gap:4%}
+.booth .row .pola{width:auto;height:92%;padding:2%}
 </style>
 </head>
 <body>
-<svg id="town" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div id="float"><div id="tilt"><div id="book"></div></div></div>
 <nav><button id="prev">Back</button><button id="next">Turn page</button></nav>
 
@@ -104,30 +164,46 @@ body{background:linear-gradient(#152a63,#3f6fa8 38%,#f3c7a6 60%,#8d86bd) #152a63
 // A photo is "file.jpg" or ["file.jpg", "caption"]
 const TITLE = "Merry Christmas,\nmy love";
 const PAGES = [
-  {layout:"words", words:"Once upon a Christmas,\nI realized my favorite place\nwas anywhere you were.", sticker:"🎄"},
-  {layout:"polaroid", words:"It started out so simply…", photos:[["photo1.jpg","where it began"]], sticker:"✨"},
-  {layout:"duo", words:"…and turned into days I never wanted to end,", photos:["photo2.jpg","photo3.jpg"]},
-  {layout:"full", words:"like this one.", photos:["photo4.jpg"]},
-  {layout:"list", words:"Things I love:\n♥ your laugh\n♥ your kindness\n♥ how you're you", sticker:"🎁"},
-  {layout:"polaroid", words:"Every ordinary day is better with you.", photos:["photo5.jpg"], sticker:"🍪"},
-  {layout:"pair", words:"And I want so many more of them.", photos:["photo6.jpg","photo7.jpg"]},
-  {layout:"letter", words:"So here's to our next chapter.\n\nAll my love,\n[your name]", sticker:"💌"},
+  {layout:"trio", words:"Holidays", note:"a few words ♥", photos:["holidays1.jpg","holidays2.jpg","holidays3.jpg"], sticker:"🎄"},
+  {layout:"booth", words:"FaceTimes", note:"a few words ♥", photos:["facetime1.jpg","facetime2.jpg","facetime3.jpg"], sticker:"📱"},
+  {layout:"trio", words:"Our Chicago trip", note:"a few words ♥", photos:["chicago1.jpg","chicago2.jpg","chicago3.jpg"], sticker:"🌆"},
+  {layout:"duo", words:"Our D.C. trip", note:"a few words ♥", photos:["dc1.jpg","dc2.jpg"], sticker:"🌸"},
+  {layout:"trio", words:"Together at school", note:"a few words ♥", photos:["school1.jpg","school2.jpg","school3.jpg"], sticker:"📚"},
+  {layout:"pair", words:"…and every day in between", note:"a few words ♥", photos:["school4.jpg","school5.jpg"], sticker:"♥"},
 ];
-const BACK = {layout:"oval", words:"The end ♥", photos:["back.jpg"]};
+const BACK = {layout:"oval", words:"Merry Christmas ♥", photos:["christmas.jpg"]};
 
 const make = (tag, cls, words = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = words; return e; };
-const page = ({layout, words, photos = [], sticker}) => {
-  const d = make("div", "scrap " + layout);
+// positions in % of the page. photos: [left, top, width, height, tilt]; note: [left, top, width, tilt]
+const PLACES = [
+  {photos:[[0,13,68,30,-4],[34,42,66,28,4],[2,68,56,28,-2]], note:[61,74,39,5]},
+  {photos:[[1,12,46,39,-4],[53,29,46,39,4],[3,57,46,39,3]], note:[54,74,45,-5]},
+  {photos:[[30,12,70,30,3],[0,40,62,28,-4],[34,69,66,28,2]], note:[65,45,35,6]},
+  {photos:[[3,13,76,34,-3],[21,62,76,34,3]], note:[45,48,53,-4]},
+  {photos:[[32,13,68,30,4],[0,42,66,28,-4],[42,68,56,28,2]], note:[0,75,39,-6]},
+  {photos:[[0,14,66,40,-4],[38,56,62,40,4]], note:[0,70,35,-5]},
+];
+const page = ({layout, words, note, photos = [], sticker}, i) => {
+  const d = make("div", "scrap " + layout), spot = layout === "oval" ? null : PLACES[i % PLACES.length];
+  if (spot) d.classList.add("free");
   d.append(make("div", "line", words));
-  const holder = layout === "pair" ? d.appendChild(make("div", "row")) : d;
-  for (const item of photos) {
+  photos.forEach((item, j) => {
     const [file, caption] = [].concat(item), fig = make("figure", "pola"), img = new Image();
     img.draggable = false;
     img.onerror = () => img.replaceWith(make("div", "missing", "Add " + file));
     img.src = file;
     fig.append(img);
     if (caption) fig.append(make("figcaption", "", caption));
-    holder.append(fig);
+    if (spot) {
+      const [l, t, w, ht, r] = spot.photos[j % spot.photos.length];
+      fig.style.cssText = `position:absolute;left:${l}%;top:${t}%;width:${w}%;height:${ht}%;rotate:${r}deg`;
+    }
+    d.append(fig);
+  });
+  if (note && spot) {
+    const [l, t, w, r] = spot.note, memo = make("div", "memo", note);
+    memo.style.cssText = `left:${l}%;top:${t}%;width:${w}%;rotate:${r}deg`;
+    d.append(memo);
   }
   if (sticker) d.append(make("span", "sticker", sticker));
   return d;
@@ -248,50 +324,6 @@ function flurry() {
   }
 }
 
-// the village (original artwork, drawn in code)
-const rect = (x,y,w,h,fill,extra="") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
-const shape = (d,fill,extra="") => `<path d="${d}" fill="${fill}" ${extra}/>`;
-const dot = (x,y,r,fill,extra="") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
-let town = `<defs><radialGradient id="glow"><stop stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
-<linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6e4ee"/><stop offset="1" stop-color="#7f86c4"/></linearGradient></defs>`;
-town += shape("M0 280Q150 215 300 262T520 255T800 225V450H0Z","#9c93c4") + shape("M0 285Q200 250 400 265T800 285V450H0Z","url(#snow)");
-town += shape("M392 265H408Q430 330 580 450H250Q400 330 392 265Z","#9a6f86");
-for (let r = 0; r < 14; r++) {
-  const t = r/13, y = 270 + t*t*175;
-  for (let c = -3; c <= 3; c++)
-    town += `<ellipse cx="${400 + c*(3+t*t*42) + (r%2)*(2+t*18) + t*8}" cy="${y}" rx="${1+t*t*19}" ry="${.6+t*t*6}" fill="#c29aa4" opacity=".55"/>`;
-}
-const house = (x,y,k,c,i) => {
-  let h = rect(14,-138,12,40,"#5a2f3a") + rect(11,-142,18,7,"#fff")
-    + rect(-42,-78,84,78,c) + shape("M-48 -74L0 -134L48 -74Z",c)
-    + shape("M-58 -68Q-20 -100 0 -146Q20 -100 58 -68Q40 -66 30 -80L0 -122L-30 -80Q-40 -66 -58 -68Z","#f4ecfa");
-  for (const [wx,wy] of [[-30,-62],[10,-62],[-30,-32],[-7,-102]])
-    h += dot(wx+10,wy+12,22,"url(#glow)") + shape(`M${wx} ${wy+24}V${wy+8}Q${wx+10} ${wy-6} ${wx+20} ${wy+8}V${wy+24}Z`,"#ffd071",`class="win" style="animation-delay:${(i+wy%7)*.3}s"`)
-      + shape(`M${wx+10} ${wy}V${wy+24}M${wx} ${wy+13}H${wx+20}`,"none",'stroke="#7a3b2a" stroke-width="1.5"');
-  h += shape("M8 0V-24Q19 -38 30 -24V0Z","#3b1c22") + shape("M-52 4Q0 -12 52 4Z","#efe6f6");
-  return `<g transform="translate(${x} ${y}) scale(${k})">${h}</g>`;
-};
-[[372,272,.22],[340,284,.38],[292,304,.6],[215,335,.9],[75,372,1.3]].forEach(([x,y,k],i) => {
-  const c = ["#8d4a55","#5d4a78","#a4553f","#6e3c5c","#7c3b44"];
-  town += house(x,y,k,c[i],i) + house(800-x,y,k,c[(i+2)%5],i+1);
-});
-const lamp = (x,y,k) => `<g transform="translate(${x} ${y}) scale(${k})">` + dot(0,-96,38,"url(#glow)") + rect(-3,-90,6,92,"#33213f")
-  + shape("M-9 -106H9L6 -88H-6Z","#ffe19a") + shape("M-13 -106L0 -118L13 -106Z","#33213f") + shape("M-3 -70L3 -60M-3 -50L3 -40M-3 -30L3 -20","none",'stroke="#c22b3c" stroke-width="3"') + "</g>";
-town += lamp(368,300,.35) + lamp(437,312,.45) + lamp(335,345,.7) + lamp(505,378,.9) + lamp(262,412,1.15);
-town += shape("M150 290L112 350H133L98 405H202L167 350H188Z","#1f4d46") + dot(150,288,6,"#ffe19a");
-[[145,320],[160,345],[130,372],[170,385],[150,398],[115,398]].forEach(([x,y],i) =>
-  town += dot(x,y,3.5,i%2?"#ff6b6b":"#ffd27a",`class="win" style="animation-delay:${i*.4}s"`));
-town += shape("M0 400Q120 375 250 450H0Z","url(#snow)") + shape("M800 395Q660 380 560 450H800Z","url(#snow)");
-for (let i = 0; i < 110; i++) town += dot((i*137)%800, (i*89)%400, .8 + i%3*.6, "#fff", 'opacity=".75"');
-document.getElementById("town").innerHTML = town;
-
-// optional: if a background.jpg is uploaded next to this page, use it instead
-const bg = new Image();
-bg.onload = () => {
-  document.body.style.background = "#152a63 url(background.jpg) center/cover";
-  document.getElementById("town").remove();
-};
-bg.src = "background.jpg";
 
 // storybook details
 document.querySelector(".cover").insertAdjacentHTML("afterbegin", '<svg class="holly" viewBox="0 0 100 50"><path d="M50 30Q35 2 4 14Q18 20 14 30Q30 28 34 40Q42 30 50 30ZM50 30Q65 2 96 14Q82 20 86 30Q70 28 66 40Q58 30 50 30Z" fill="#4f8f55" stroke="#d9ad4e"/><g fill="#c22b3c"><circle cx="43" cy="29" r="7"/><circle cx="57" cy="29" r="7"/><circle cx="50" cy="39" r="7"/></g></svg>');
@@ -325,6 +357,117 @@ function burst() {
     document.getElementById("float").append(star);
   }
 }
+// shrink long writing until it fits its page
+document.fonts.ready.then(() => document.querySelectorAll(".memo").forEach(box => {
+  let size = parseFloat(getComputedStyle(box).fontSize);
+  while (box.scrollHeight > box.clientHeight && size > 8) box.style.fontSize = --size + "px";
+}));
+</script>
+</body>
+</html>
+</template>
+<script>
+// ✏️ YOUR WORDS
+const LETTER = "My love,\n\nWrite your letter here.\n\nLove,\n[your name]";
+const NOTES = {comfy: "Something cozy, just for you."};
+const DOG_COUNT = 8; // dog1.jpg, dog2.jpg, and so on
+
+const ART = {
+globe: `<circle cx="50" cy="42" r="40" fill="url(#night)"/><g clip-path="url(#glass)"><path d="M8 75V54H20V75H28V38H32V24H36V10H37V24H40V10H41V24H45V75H50V48H57V75H60L63 30H73L77 75H81V56H92V75Z" fill="#111830"/><path d="M65 30V18M71 30V18" stroke="#111830"/><path d="M63 30L76 48L60 70M73 30L61 48L77 70" stroke="#6c7bb0" stroke-width=".8" fill="none"/><path d="M30 45h2M38 40h2M34 55h2M41 62h2M13 60h2M52 55h2M85 63h2" stroke="#ffd27a" stroke-width="2"/><ellipse cx="50" cy="82" rx="48" ry="12" fill="#fff"/></g><circle cx="50" cy="42" r="40" fill="none" stroke="#dff1ff" stroke-width="1.5"/><path d="M18 34Q24 14 44 8" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><path d="M22 74H78L86 98H14Z" fill="#5a2a1a"/><path d="M19 83H81" stroke="#e8b84b" stroke-width="2"/><text x="50" y="94" text-anchor="middle" font-size="8" fill="#f7d98a">CHICAGO</text>`,
+book: `<path d="M8 38L68 22L94 64L34 82Z" fill="#b3202f"/><path d="M34 82L94 64V74L34 93Z" fill="#f3e3bd"/><path d="M34 93L94 74V80L34 99Z" fill="#5e0d18"/><path d="M8 38L34 82V99L8 52Z" fill="#6d0a17"/><path d="M21 42L65 30L83 61L39 74Z" fill="none" stroke="#e8b84b" stroke-width="2"/><text x="52" y="60" text-anchor="middle" font-size="20" fill="#f7d98a">♥</text>`,
+envelope: `<rect x="5" y="28" width="90" height="62" rx="4" fill="#f6e7c8"/><path d="M5 90L50 55L95 90" fill="#e6cf9f"/><path d="M5 30L50 66L95 30" fill="#d8b982"/><circle cx="50" cy="62" r="11" fill="#b3202f"/><text x="50" y="67" text-anchor="middle" font-size="13" fill="#f7d98a">♥</text>`,
+dog: `<rect x="8" y="8" width="84" height="92" rx="4" fill="#d9ad4e"/><rect x="15" y="15" width="70" height="78" fill="#fbefdc"/><text x="50" y="68" text-anchor="middle" font-size="40">🐶</text><image href="dog1.jpg" x="15" y="15" width="70" height="78" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/>`,
+comfy: `<path d="M30 30Q50-4 70 30L98 70L84 80L76 64L84 98H16L24 64L16 80L2 70Z" fill="url(#plaid)"/><path d="M35 30Q50 8 65 30Q60 46 50 46Q40 46 35 30Z" fill="#f4ead8"/><path d="M32 68H68L74 86H26Z" fill="url(#plaid)" stroke="#f4ead8" stroke-width="1.5"/><path d="M17 96H83" stroke="#f4ead8" stroke-width="6"/>`,
+bracelet: `<ellipse cx="50" cy="74" rx="46" ry="20" fill="#3f1230"/><ellipse cx="50" cy="66" rx="35" ry="16" fill="none" stroke="#e8c25a" stroke-width="5"/><g fill="none" stroke="#ffe9a8" stroke-width="4"><circle cx="44" cy="82" r="9"/><circle cx="56" cy="82" r="9"/></g>`
+};
+
+// the room
+const rect = (x,y,w,h,f,e="") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const dot = (x,y,r,f,e="") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const path = (d,f,e="") => `<path d="${d}" fill="${f}" ${e}/>`;
+const colors = ["#ff5a5f","#ffd27a","#6fd08c","#6cb8ff"];
+let room = `<defs><pattern id="plaid" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#b3202f"/><path d="M0 0h7v7H0zM7 7h7v7H7z" fill="#5e0d18"/></pattern><radialGradient id="halo"><stop stop-color="#ffefb0"/><stop offset="1" stop-color="#ffc25a" stop-opacity="0"/></radialGradient><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17285a"/><stop offset="1" stop-color="#6f8fc4"/></linearGradient><clipPath id="glass"><circle cx="50" cy="42" r="40"/></clipPath><pattern id="wall" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#7c2d29"/><rect width="9" height="28" fill="#87342e"/></pattern></defs>`;
+room += rect(-1500,-900,3400,1300,"url(#wall)") + rect(-1500,400,3400,1200,"#6e4126");
+for (let y = 424; y < 900; y += 26) room += path(`M-1500 ${y}H1900`,"none",'stroke="#59331c"');
+room += dot(200,330,220,"url(#halo)",'opacity=".4"');
+room += rect(6,66,82,122,"#e9d3ac") + rect(12,72,70,110,"url(#night)") + dot(64,94,10,"#fff3cf") + path("M47 72V182M12 127H82","none",'stroke="#e9d3ac" stroke-width="4"');
+for (let i = 0; i < 24; i++) room += dot(14+(i*37)%66, 76+(i*53)%102, 1.2, "#fff");
+room += path("M-300 16Q-200 76-100 16Q0 76 100 16Q200 76 300 16Q400 76 500 16Q600 76 700 16","none",'stroke="#2f5a3a" stroke-width="13"');
+for (let x = -290, i = 0; x < 700; x += 25, i++) { const t = ((x+300)%200)/200; room += dot(x, 22+120*t*(1-t), 4, colors[i%4], `class="blink" style="animation-delay:${i%5*.3}s"`); }
+room += rect(96,228,208,174,"#b9a08c") + rect(84,214,232,16,"#4a2616") + path("M130 400V300Q200 248 270 300V400Z","#1c0d0a");
+room += path("M155 395Q140 350 175 325Q170 360 190 362Q185 315 212 290Q215 340 237 332Q268 365 245 395Z","#f28c28",'class="flicker"') + path("M175 395Q168 365 192 345Q196 370 208 362Q212 340 224 348Q246 375 228 395Z","#ffd35c",'class="flicker" style="animation-delay:.3s"') + rect(148,390,104,10,"#4a2616");
+for (const x of [108,268]) room += path(`M${x} 230h24v34q0 6 10 8t6 14q-4 10-18 6l-22-12z`,"#c22b38") + rect(x-2,228,28,9,"#fff");
+room += rect(353,380,15,34,"#4a2616") + path("M360 130L325 210H342L307 292H328L288 386H432L394 292H414L380 210H396Z","#1f5540") + path("M360 108l5 12h13l-10 8 4 13-12-8-12 8 4-13-10-8h13z","#ffd35c");
+[[355,180],[370,218],[340,258],[382,270],[358,305],[325,350],[372,338],[405,366],[348,370]].forEach(([x,y],i) => room += dot(x,y,5,colors[i%4],`class="blink" style="animation-delay:${i*.2}s"`));
+room += path("M8 340Q8 312 40 312H94Q126 312 126 340V450H8Z","#2f5a47") + rect(0,390,26,76,"#264a3a") + rect(112,390,26,76,"#264a3a") + rect(20,420,100,36,"#3a6b55") + rect(12,466,12,16,"#3a2012") + rect(114,466,12,16,"#3a2012");
+room += `<ellipse cx="215" cy="494" rx="180" ry="32" fill="#c9a26b"/><ellipse cx="215" cy="494" rx="150" ry="23" fill="#9c2b2f"/>`;
+room += rect(150,452,140,12,"#5a2f1a") + rect(160,464,9,36,"#4a2616") + rect(271,464,9,36,"#4a2616");
+room += rect(304,440,82,9,"#5a2f1a") + rect(340,449,10,50,"#4a2616") + rect(322,494,46,7,"#4a2616");
+
+// where each item sits: [x, y, size]
+const SPOTS = {globe:[95,138,.78], envelope:[228,146,.75], dog:[165,62,.78], comfy:[22,320,.98], book:[168,358,.95], bracelet:[312,374,.7]};
+Object.entries(SPOTS).forEach(([id,[x,y,k]], i) => room += `<g class="item" data-id="${id}" tabindex="0" role="button" aria-label="${id}" transform="translate(${x} ${y}) scale(${k})"><g class="bob" style="animation-delay:-${i*.7}s"><circle class="halo" cx="50" cy="55" r="66" fill="url(#halo)"/>${ART[id]}</g></g>`);
+
+const $ = id => document.getElementById(id);
+$("room").innerHTML = room;
+const found = new Set();
+const hud = () => $("hud").textContent = found.size === 6 ? "You found them all ♥" : `Find the surprises: ${found.size} of 6`;
+hud();
+
+const el = (tag, cls, words = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = words; return e; };
+const big = id => `<svg class="big" viewBox="-6 -6 112 112">${ART[id]}<g clip-path="url(#glass)"></g></svg>`;
+let timers = [];
+function shake(svg) {
+  svg.classList.remove("shake"); svg.getBoundingClientRect(); svg.classList.add("shake");
+  svg.lastElementChild.innerHTML = Array.from({length: 70}, () => {
+    const x = 10 + Math.random()*80, y = 4 + Math.random()*40;
+    return `<circle class="flake" cx="${x}" cy="${y}" r="${.6+Math.random()}" fill="#fff" style="--s:${Math.random()*14-7}px;--d:${74-y+Math.random()*6}px;animation-duration:${2+Math.random()*4}s"/>`;
+  }).join("");
+}
+function show(id, from) {
+  const r = from.getBoundingClientRect(), stage = $("stage");
+  stage.style.setProperty("--x", r.x + r.width/2 - innerWidth/2 + "px");
+  stage.style.setProperty("--y", r.y + r.height/2 - innerHeight/2 + "px");
+  found.add(id); hud();
+  $("front").hidden = false;
+  if (id === "book") {
+    stage.innerHTML = '<iframe title="Our book"></iframe>';
+    stage.firstChild.srcdoc = $("bookSrc").innerHTML;
+  }
+  else if (id === "globe") {
+    stage.innerHTML = big(id) + '<p class="note">Tap to shake</p>';
+    const globe = stage.firstChild;
+    globe.onclick = () => shake(globe);
+    shake(globe);
+  } else if (id === "envelope") {
+    stage.innerHTML = '<div class="env"><div class="flap"></div><div class="seal">♥</div></div>';
+    const env = stage.firstChild;
+    timers = [setTimeout(() => env.classList.add("open"), 900), setTimeout(() => stage.replaceChildren(el("div", "paper", LETTER)), 2200)];
+  } else if (id === "dog") {
+    const box = el("div", "dogs");
+    for (let i = 1; i <= DOG_COUNT; i++) {
+      const fig = el("figure", ""), img = new Image();
+      fig.style.animationDelay = i*.12 + "s";
+      img.onerror = () => img.replaceWith(`Add dog${i}.jpg`);
+      img.src = `dog${i}.jpg`;
+      fig.append(img);
+      box.append(fig);
+    }
+    stage.replaceChildren(box);
+  } else if (id === "bracelet") {
+    const img = new Image();
+    img.className = "secret";
+    img.onerror = () => img.replaceWith(el("p", "note", "Add secret1.jpg"));
+    img.src = "secret1.jpg";
+    stage.replaceChildren(img, el("p", "note", "merry christmas!"));
+  } else {
+    stage.innerHTML = big(id);
+    stage.append(el("p", "note", NOTES[id]));
+  }
+}
+$("room").onclick = e => { const item = e.target.closest(".item"); if (item) show(item.dataset.id, item); };
+$("room").onkeydown = e => { const item = e.target.closest(".item"); if (item && e.key === "Enter") show(item.dataset.id, item); };
+$("close").onclick = () => { timers.forEach(clearTimeout); $("stage").innerHTML = ""; $("front").hidden = true; };
 </script>
 </body>
 </html>
